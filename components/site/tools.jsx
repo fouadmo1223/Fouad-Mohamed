@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { gsap, useGSAP, prefersReducedMotion } from '@/components/motion/gsap'
+import { gsap, useGSAP, prefersReducedMotion, isSmall } from '@/components/motion/gsap'
 import { TOOLS } from '@/content/sections'
 import LOGOS from '@/content/logos.json'
 import { TransitionLink } from './page-transition'
@@ -39,7 +39,7 @@ export function Tools({ c, projects }) {
 
   // A ripple that starts at one key and runs out to the edges.
   const ripple = (from = 0) => {
-    if (prefersReducedMotion()) return
+    if (prefersReducedMotion() || isSmall()) return
     const keys = [...board.current.querySelectorAll('.kbd-key')]
     const at = (k) => { const r = k.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] }
     const [x, y] = at(keys[from])
@@ -66,7 +66,7 @@ export function Tools({ c, projects }) {
   }, [])
 
   useGSAP(() => {
-    if (prefersReducedMotion()) return
+    if (prefersReducedMotion() || isSmall()) return // tilting 48 keys on every scroll is too much for a phone
     // The board tips up from the desk as it comes in, then the keys answer once.
     gsap.fromTo(board.current, { rotationX: 52, y: 90, scale: 0.9 }, { rotationX: 14, y: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '.kbd-desk', start: 'top bottom', end: 'top 22%', scrub: 0.5 } })
     gsap.timeline({ scrollTrigger: { trigger: '.kbd-desk', start: 'top 45%', once: true } }).call(() => ripple(0))
@@ -90,7 +90,7 @@ export function Tools({ c, projects }) {
             <ul>
               {TOOLS.map((t, i) => (
                 <li key={t}>
-                  <button type="button" className="kbd-key" data-on={isOn(t) || undefined} data-last={last === t || undefined} style={paint(t)} onPointerDown={() => { press(t); ripple(i) }} onPointerUp={() => setPressed('')} onPointerLeave={() => setPressed('')} onPointerEnter={(e) => e.pointerType === 'mouse' && press(t)} onFocus={(e) => e.currentTarget.matches(':focus-visible') && setLast(t)}>
+                  <button type="button" className="kbd-key" data-on={isOn(t) || undefined} data-last={last === t || undefined} style={paint(t)} onPointerDown={(e) => { if (e.pointerType === 'mouse') { press(t); ripple(i) } }} onClick={() => setLast(t)} onPointerUp={() => setPressed('')} onPointerLeave={() => setPressed('')} onPointerEnter={(e) => e.pointerType === 'mouse' && press(t)} onFocus={(e) => e.currentTarget.matches(':focus-visible') && setLast(t)}>
                     <Logo tool={t} /><span>{t}</span>
                   </button>
                 </li>

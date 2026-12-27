@@ -38,6 +38,8 @@ export function Capabilities({ c, skills }) {
             ))}
           </ul>
         </div>
+        {/* Small screens show one service at a time, with this row to jump between them. */}
+        <div className="offer-steps steps" aria-hidden="true">{c.pieces.map((p, i) => <button key={p.key} type="button" tabIndex={-1} data-on={i === at || undefined} onClick={() => pick(i)} />)}</div>
         <div className="offer-shape" data-shape={KEYS[at]} aria-hidden="true" />
       </div>
     </section>

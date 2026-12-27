@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { ScrollTrigger, useGSAP, prefersReducedMotion } from '@/components/motion/gsap'
+import { ScrollTrigger, useGSAP, prefersReducedMotion, isSmall } from '@/components/motion/gsap'
 import { useSmoothScroll } from '@/components/motion/smooth-scroll'
 import { Cut } from '@/components/motion/cut'
 import { Img } from './img'
@@ -24,9 +24,10 @@ export function Dive({ c }) {
     const stage = root.current.querySelector('.dive-stage')
     const title = root.current.querySelector('.dive-title')
     const layers = [...root.current.querySelectorAll('.dive-layer')]
-    let W; let H; let hot = []
+    let W; let H; let small; let hot = []
+    const show = (l, on) => { if (l.shown !== on) { l.shown = on; l.style.visibility = on ? 'visible' : 'hidden' } }
     const measure = () => {
-      W = stage.clientWidth; H = stage.clientHeight
+      W = stage.clientWidth; H = stage.clientHeight; small = isSmall()
       hot = layers.map((l) => {
         let e = l.querySelector('[data-hot]')
         if (!e) return null
@@ -38,13 +39,14 @@ export function Dive({ c }) {
       })
     }
     const put = (l, x, y, s, o) => {
-      l.style.visibility = 'visible'
+      used.add(l)
       l.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${s})`
       l.style.opacity = o
       l.style.setProperty('--r', s < 1 ? '34px' : '0px')
     }
+    const used = new Set()
     const render = (p, fall = 0) => {
-      layers.forEach((l) => { l.style.visibility = 'hidden' })
+      used.clear()
       const i = clamp(Math.floor(p), 0, n - 1)
       const z = ZOOM ** (p - i)
       if (fall) { const s = 1 - fall * 0.9; put(layers[n - 1], (1 - s) * W * 0.5, (1 - s) * H * 0.5, s, clamp((1 - fall) * 2.4)) } else if (p < 0) { put(layers[0], (1 - z) * W * 0.5, (1 - z) * H * 0.86, z, 1) } else {
@@ -52,9 +54,12 @@ export function Dive({ c }) {
         if (!h) put(layers[i], 0, 0, 1, 1)
         else {
           put(layers[i], h.cx * (1 - z), h.cy * (1 - z), z, 1)
-          if (z > 1.02) put(layers[i + 1], (h.x - h.cx) * z + h.cx, (h.y - h.cy) * z + h.cy, z / ZOOM, clamp((z / ZOOM - 0.14) / 0.16))
+          // On a phone the next scene arrives as a solid card, never as a ghost over the words.
+          if (z > (small ? 2.2 : 1.02)) put(layers[i + 1], (h.x - h.cx) * z + h.cx, (h.y - h.cy) * z + h.cy, z / ZOOM, clamp(small ? (z / ZOOM - 0.275) / 0.07 : (z / ZOOM - 0.14) / 0.16))
         }
       }
+      layers.forEach((l) => show(l, used.has(l)))
+      root.current.dataset.cover = p >= 0 && !fall ? '' : 'off' // nothing to draw behind a full scene
       const away = clamp((p - START) / 0.3)
       title.style.opacity = 1 - away
       title.style.transform = `translateY(${-away * 9}svh) scale(${1 + away * 0.12})`
@@ -80,7 +85,7 @@ export function Dive({ c }) {
   }
 
   return (
-    <section id="statement" ref={root} data-shape="wave" data-lead="0.72" className="dive" style={{ '--n': n }} aria-label={c.label}>
+    <section id="statement" ref={root} data-shape="wave" data-lead="0.72" data-cover="off" className="dive" style={{ '--n': n }} aria-label={c.label}>
       <div className="dive-stage">
         <div className="dive-title wrap"><Cut text={c.short[0]} className="t-huge" /></div>
         <div className="dive-world" dir="ltr" aria-hidden="true">

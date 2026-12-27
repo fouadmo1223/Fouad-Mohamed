@@ -53,10 +53,13 @@ export function Nav({ sections, classic, email }) {
     Object.assign(m.style, { scale: '1 1', left: `${link.offsetLeft}px`, width: `${link.offsetWidth}px` })
   }, [lit, locale])
   useEffect(() => {
-    const read = () => { bar.current.style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})` }
-    read()
+    let max = 1
+    const read = () => { bar.current.style.transform = `scaleX(${scrollY / max})` }
+    // The page is measured when its size changes, not on every scroll.
+    const size = new ResizeObserver(() => { max = Math.max(1, document.documentElement.scrollHeight - innerHeight); read() })
+    size.observe(document.body)
     window.addEventListener('scroll', read, { passive: true })
-    return () => window.removeEventListener('scroll', read)
+    return () => { size.disconnect(); window.removeEventListener('scroll', read) }
   }, [])
   const openMenu = () => { if (!open) setShown(isHome ? active : 'top'); setOpen((v) => !v) }
 

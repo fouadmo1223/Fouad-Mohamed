@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { ArrowUpRight } from 'lucide-react'
-import { ScrollTrigger, useGSAP, prefersReducedMotion } from '@/components/motion/gsap'
+import { ScrollTrigger, useGSAP, prefersReducedMotion, isSmall } from '@/components/motion/gsap'
 import { useSmoothScroll } from '@/components/motion/smooth-scroll'
 import { Img } from './img'
 import { TransitionLink } from './page-transition'
@@ -35,7 +35,7 @@ export function Selected({ c }) {
     io.observe(root.current)
     return () => io.disconnect()
   }, [])
-  useEffect(() => { document.documentElement.style.setProperty('--world-tint', LOOK[c.items[on].slug].glow) }, [on, c.items])
+  useEffect(() => { document.documentElement.dataset.tint = LOOK[c.items[on].slug].glow }, [on, c.items])
 
   useGSAP(() => {
     if (prefersReducedMotion()) return
@@ -44,13 +44,16 @@ export function Selected({ c }) {
       say: [...el.querySelectorAll('.show-say > *')], pages: [...el.querySelectorAll('.show-page')], big: { x: 0, y: 0, s: 1 },
     }))
     let at = 0
+    let small = isSmall()
     const render = () => parts.forEach(({ el, name, screen, phone, say, pages, big }, i) => {
       const a = i ? at - i : Math.max(0, at) // -WIPE..0 rising, then settling, then turning pages
       const seen = a > -WIPE && a < 1.001
       el.style.visibility = seen ? 'visible' : 'hidden'
       if (!seen) return
       const rise = i ? clamp((a + WIPE) / WIPE) : 1
-      el.style.clipPath = rise < 1 ? `circle(${ease(rise) * 135}vmax at 50% 112%)` : 'none'
+      // A phone slides the next colour up; cutting a growing circle out of a full screen is slow there.
+      el.style.clipPath = rise < 1 && !small ? `circle(${ease(rise) * 135}vmax at 50% 112%)` : 'none'
+      el.style.transform = rise < 1 && small ? `translate3d(0, ${(1 - ease(rise)) * 100}%, 0)` : 'none'
       // The name fills the screen, then takes its place in the column.
       const set = ease(clamp((a + 0.07) / 0.29))
       const k = 1 + (big.s - 1) * (1 - set)
@@ -74,8 +77,9 @@ export function Selected({ c }) {
     const measure = () => {
       const W = root.current.clientWidth
       const H = innerHeight
+      small = isSmall()
       parts.forEach(({ el, name, big }) => {
-        name.style.transform = 'none'
+        name.style.transform = el.style.transform = 'none'
         const box = el.getBoundingClientRect()
         const r = name.getBoundingClientRect()
         big.s = Math.max(1, Math.min((W * 0.92) / r.width, (H * 0.6) / r.height))

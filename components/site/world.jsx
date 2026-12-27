@@ -40,7 +40,7 @@ uniform mat3 ra,rb;uniform vec3 sa,sb,oa,ob;
 uniform vec4 ka,kb;            // per shape: dot size in px, photo 0/1, globe 0/1, brightness
 uniform vec4 wa,wb;            // per shape: wave height, tunnel 0/1, push from the pointer, drift
 uniform vec4 tint;uniform vec3 mouse;uniform vec2 view,solid; // solid: 1 keeps colours as they are, 0 adds light on light
-uniform float t,time,flow,dpr,far,intro;
+uniform float t,time,flow,dpr,far,intro,fly; // fly: how far points stray while a shape changes
 varying vec4 v;
 float h(float n){return fract(sin(n*91.3458)*47453.5453);}
 vec3 place(vec3 p,mat3 r,vec3 s,vec3 o,vec4 w){
@@ -63,7 +63,7 @@ void main(){
   vec3 p=mix(place(a,ra,sa,oa,wa),place(b,rb,sb,ob,wb),e);
   float mid=sin(e*3.14159);
   float th=id*220.+time*.25;
-  p+=mid*far*.17*vec3(sin(th)+sin(p.y*.006),cos(th*1.3)+sin(p.x*.005),sin(th*.7)*1.6)*(.3+n);
+  p+=mid*fly*vec3(sin(th)+sin(p.y*.006),cos(th*1.3)+sin(p.x*.005),sin(th*.7)*1.6)*(.3+n);
   // Arrival: the points fall into place from all around.
   float g=clamp(intro*1.8-n*.8,0.,1.);g=1.-pow(1.-g,3.);
   p+=(1.-g)*far*vec3(sin(id*900.)*.9,cos(id*700.)*.7,.2+n*.6);
@@ -155,11 +155,11 @@ export function World() {
     function run(pr, ph) {
       const calm = prefersReducedMotion()
       const small = innerWidth < 1024
-      const N = small ? 21000 : 52000
+      const N = small ? 13000 : 52000
       gl.useProgram(pr)
       gl.enable(gl.BLEND)
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-      const u = Object.fromEntries(['ra', 'rb', 'sa', 'sb', 'oa', 'ob', 'ka', 'kb', 'wa', 'wb', 'tint', 'mouse', 'view', 'solid', 't', 'time', 'flow', 'dpr', 'far', 'intro'].map((n) => [n, gl.getUniformLocation(pr, n)]))
+      const u = Object.fromEntries(['ra', 'rb', 'sa', 'sb', 'oa', 'ob', 'ka', 'kb', 'wa', 'wb', 'tint', 'mouse', 'view', 'solid', 't', 'time', 'flow', 'dpr', 'far', 'intro', 'fly'].map((n) => [n, gl.getUniformLocation(pr, n)]))
       const at = Object.fromEntries(['a', 'b', 'ca', 'cb', 'id'].map((n) => [n, gl.getAttribLocation(pr, n)]))
       const upload = (data) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b }
       const ids = upload(Float32Array.from({ length: N }, (_, i) => (i + 0.5) / N))
@@ -214,7 +214,7 @@ export function World() {
       const next = () => { if (gone || !rest.length) return; want(rest.shift()); idle(next) }
       const later = setTimeout(() => idle(next), 1500)
 
-      let W = 1; let H = 1; let dpr = 1; let most = Math.min(devicePixelRatio || 1, small ? 1.75 : 1.5); let count = N
+      let W = 1; let H = 1; let dpr = 1; let most = Math.min(devicePixelRatio || 1, small ? 1.25 : 1.5); let count = N
       const size = () => { W = el.clientWidth; H = el.clientHeight; dpr = most; el.width = Math.round(W * dpr); el.height = Math.round(H * dpr); gl.viewport(0, 0, el.width, el.height) }
       size()
       const ro = new ResizeObserver(size); ro.observe(el)
@@ -245,10 +245,15 @@ export function World() {
         return o
       }
   
-      const covers = [...document.querySelectorAll('[data-cover]')]
+      const covers = [...document.querySelectorAll('[data-cover]')].map((el) => ({ el }))
+      // Where each section sits is measured when the page changes size, not on every frame.
+      const survey = () => { slots.forEach((s) => { s.y = s.host.getBoundingClientRect().top + scrollY }); covers.forEach((q) => { const r = q.el.getBoundingClientRect(); q.y = r.top + scrollY; q.h = r.height }) }
+      survey()
+      const map = new ResizeObserver(survey); map.observe(document.body)
+      let turn = 0
       const draw = () => {
         // The projects fill the whole screen with their own colour, so there is nothing to draw behind them.
-        if (covers.some((el) => { const r = el.getBoundingClientRect(); return r.top <= 0 && r.bottom >= innerHeight })) return
+        if (covers.some(({ el, y, h }) => el.dataset.cover !== 'off' && y <= scrollY && y + h >= scrollY + innerHeight)) return
         if (start && root.dataset.splash === 'on') return // the splash covers everything: one frame is ready behind it
         const now = performance.now()
         if (document.hidden || !slots.length) return
@@ -261,24 +266,25 @@ export function World() {
         prev = now
 
         let i = 0; let t = 0
-        const rects = slots.map((s) => s.host.getBoundingClientRect())
-        for (let k = 1; k < slots.length; k++) { const p = clamp((H * (0.92 + slots[k].lead) - rects[k].top) / (H * 0.78)); if (p > 0) { i = k - 1; t = p } }
+        for (let k = 1; k < slots.length; k++) { const p = clamp((H * (0.92 + slots[k].lead) - slots[k].y + scrollY) / (H * 0.78)); if (p > 0) { i = k - 1; t = p } }
         if (t >= 1) { i += 1; t = 0 }
         let A = slots[i]; let B = slots[Math.min(i + 1, slots.length - 1)]
         // A section may change its own shape; that change plays over time, not over scroll.
         for (const s of slots) if (s.el.dataset.shape !== s.key && (want(s.el.dataset.shape), shapes[s.el.dataset.shape].ready)) { s.was = s.key; s.key = s.el.dataset.shape; s.turn = calm ? 1 : 0 }
-        if (A.turn < 1) A.turn = Math.min(1, A.turn + dt / 1.25)
+        if (A.turn < 1) A.turn = Math.min(1, A.turn + dt / (small ? 0.75 : 1.25))
         let ka = A.key; let kb = B.key; let boxA = A.el.getBoundingClientRect(); let boxB = B.el.getBoundingClientRect()
         if (t === 0 && A.turn < 1) { ka = A.was; kb = A.key; boxB = boxA; t = A.turn } else if (t === 0) { kb = ka; boxB = boxA }
         if (!shapes[ka]?.ready) { want(ka); ka = shapes.dust?.ready ? 'dust' : first }
         if (!shapes[kb]?.ready) { want(kb); kb = ka; boxB = boxA }
 
+        // Dust alone barely moves: on a phone, one frame in three is enough.
+        if (small && ka === 'dust' && kb === 'dust' && turn++ % 3) return
         if (now - m.last > 3200) { m.tx = 0; m.ty = 0; m.aim = 0 }
         const f = 1 - Math.exp(-dt * 7)
         m.x += (m.tx - m.x) * f; m.y += (m.ty - m.y) * f; m.on += (m.aim - m.on) * f
         flow += dt * 0.12 + Math.abs(scrollY - lastY) / H * 0.55; lastY = scrollY
 
-        const css = root.style.getPropertyValue('--world-tint').split(' ').map(Number)
+        const css = (root.dataset.tint ?? '').split(' ').map(Number)
         const goal = css.length === 3 && (ka === 'tunnel' || kb === 'tunnel') ? [...css.map((x) => x / 255), 1] : [tint[0], tint[1], tint[2], 0]
         goal.forEach((g, k) => { tint[k] += (g - tint[k]) * (1 - Math.exp(-dt * 5)) })
 
@@ -295,6 +301,8 @@ export function World() {
         gl.uniform1f(u.t, t); gl.uniform1f(u.time, calm ? 0 : (now - start) / 1000); gl.uniform1f(u.flow, calm ? 0 : flow)
         gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.far, Math.max(W, H) * 1.25)
         gl.uniform1f(u.intro, 1)
+        // On a phone the words are right under the model, so its points stay close to it.
+        gl.uniform1f(u.fly, small && A.turn < 1 ? Math.min(boxA.width, boxA.height) * 0.09 : Math.max(W, H) * 0.2125)
         gl.clear(gl.COLOR_BUFFER_BIT)
         if (!(ka === 'portrait' && kb === 'portrait')) gl.drawArrays(gl.POINTS, 0, count) // at rest there is only the photo
         const pic = ka === 'portrait' ? boxA : kb === 'portrait' ? boxB : null
@@ -305,7 +313,7 @@ export function World() {
           const l = lamps[slots.indexOf(q) % 2]
           if (!q.light) { l.el.style.opacity = 0; return }
           const [color, x, y, big, bright, stuck] = q.light
-          const now = color === 'tint' ? `rgb(${root.style.getPropertyValue('--world-tint') || '90 118 255'})` : `rgb(${color})`
+          const now = color === 'tint' ? `rgb(${root.dataset.tint || '90 118 255'})` : `rgb(${color})`
           if (l.color !== now) l.el.style.color = l.color = now
           const r = stuck ? (q === from && from.turn < 1 ? boxA : q.el.getBoundingClientRect()) : null
           const u2 = r ? Math.min(r.width, r.height) / 1000 : Math.max(W, H) / 1000
@@ -335,11 +343,11 @@ export function World() {
         clearTimeout(later)
         worker?.terminate()
         gsap.ticker.remove(draw)
-        ro.disconnect()
+        ro.disconnect(); map.disconnect()
         el.removeEventListener('webglcontextlost', lost)
         removeEventListener('pointermove', move); removeEventListener('pointerdown', move)
         root.removeEventListener('pointerleave', leave)
-        root.style.removeProperty('--world-tint')
+        delete root.dataset.tint
         delete root.dataset.world
       }
       }

@@ -91,7 +91,7 @@ export function OpenSource({ c }) {
   return (
     <section id="open-source" data-shape="dust" data-tone="ink" className="slabs" aria-labelledby="oss-title">
       <div className="wrap slabs-title"><Cut id="oss-title" text={c.title} className="t-huge" /></div>
-      <ul>
+      <ul data-cover="">
         {c.packages.map((p, i) => {
           const k = LOOK[i % LOOK.length]
           return (

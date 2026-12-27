@@ -232,3 +232,59 @@ html[lang="ar"] .offer-side h3 button { letter-spacing: 0; }
 @media (max-width: 1023px) { .slab { grid-template-columns: minmax(0, 1fr); gap: 2.4rem; min-height: 0; padding-block: 3.6rem; } }
 .dive-say.wrap { max-width: none; padding-inline: max(var(--gutter), calc(50vw - 880px)); } .dive-say p { max-width: 100%; }
 @media (min-width: 1024px) { .stock-tools { padding-inline-end: 10rem; } }
+
+/* ── Phones ──
+   Full-screen sections are as tall as the screen with the address bar hidden, so nothing shows under them.
+   --foot keeps the words above the part the bar can cover, and above the chat button. */
+.steps { display: none; }
+@media (max-width: 1023px) {
+  .night { --foot: max(5.2rem, calc(100lvh - 100svh + 1.1rem)); }
+  /* A background fixed to the page is painted again on every scroll; the layer behind the light holds it instead. */
+  html:has(.night) body { background: var(--ink); } .world-back { background: radial-gradient(120% 90% at 70% 0%, #10142a 0%, #0a0c14 46%, var(--ink) 100%); height: 100lvh; }
+  .night .cut > span { will-change: auto; }
+  .steps { display: flex; gap: 0.35rem; } .steps button, .dive-say ol li, .show-index li { flex: 1; }
+  :is(.steps, .dive-say ol, .show-index) button { position: relative; display: block; width: 100%; min-height: 1.7rem; font-size: 0; opacity: 1; }
+  :is(.steps, .dive-say ol, .show-index) button::before { content: ""; position: absolute; inset: auto 0 50%; height: 3px; background: currentColor; opacity: 0.28; transform: none; scale: 1 1 !important; transition: opacity 0.35s; }
+  .steps [data-on]::before, :is(.dive-say ol, .show-index) [aria-current]::before { opacity: 1; }
+
+  .kbd-desk { perspective: none; } .kbd-board { padding: 0.5rem; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09); } .kbd-board ul { gap: 0.4rem; }
+  .kbd-key, .kbd-key[data-last] { --side: 3px; aspect-ratio: 1 / 0.86; background: #20232d; box-shadow: 0 var(--side) 0 #0b0d12; transition: none; } .kbd-key[data-last] { background: var(--brand); color: var(--on); } .kbd-key[data-last] :is(.kbd-logo, .kbd-letter) { fill: var(--on); color: var(--on); }
+  .kbd-logo { width: auto; height: 38%; align-self: start; transition: none; }
+  /* The answer stays in sight while the keys scroll under it. */
+  .kbd-read:has(.kbd-name) { position: sticky; z-index: 2; top: 4.5rem; display: block; min-height: 0; margin-inline: calc(var(--gutter) * -1); padding: 0.9rem var(--gutter) 1rem; background: #0b0d15; border-bottom: 1px solid var(--rule); } .kbd-read:has(.kbd-name) .kbd-name { font-size: 2rem; } .kbd-read:has(.kbd-name) .kbd-say { min-height: 3.2em; max-width: none; font-size: 0.95rem; line-height: 1.5; }
+  .slab-flow path { animation: none; }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .dive { height: calc((var(--n) + 0.6) * 68svh + 100lvh); } .dive-stage, .show-stage, .offer-stage, .night .dial-stage { height: 100lvh; }
+  .dive-layer { will-change: transform; }
+  /* These four have a set height, so the browser can skip painting them while they are off screen. */
+  .dive, .night .dial, .offer, .show { content-visibility: auto; }
+  .dive-code { padding-block: 4.5rem calc(var(--foot) + 8rem); font-size: 4.3vw; } .dive-answer { padding-block: 4.5rem calc(var(--foot) + 7rem); } .dive-card { --h: min(50svh, 100vw); }
+  .dive-say { padding-block: 9rem 0; height: calc(var(--foot) + 17rem); background: linear-gradient(transparent, #08090c 52%); } .dive-say button { color: #fff; } .dive-say ol { position: absolute; inset: auto var(--gutter) var(--foot); display: flex; gap: 0.35rem; }
+  .dive-say p { bottom: calc(var(--foot) + 2.4rem); inset-inline: var(--gutter); padding: 0; min-height: 6.4rem; display: block; } .dive-say p b, .dive-say p span { display: block; } .dive-say p b { font-size: clamp(2.1rem, 9.6vw, 3.6rem); } .dive-say p span { margin-top: 0.5rem; font-size: 1.08rem; line-height: 1.45; color: rgb(255 255 255 / 0.8); }
+
+  .night .dial { height: calc(var(--steps) * 56svh + 100lvh); } .night .dial-stage { --g: calc((100lvh - 100svh) * 0.6); }
+  .night .dial-text { inset-block-end: calc(41svh + var(--g)); } .night .dial-face { height: calc(41svh + var(--g)); } .night .dial-date { bottom: calc(13svh + var(--g)); } .night .dial-jobs { bottom: calc(6svh + var(--g)); }
+
+  /* One service at a time: its model above, its name and stack below. */
+  .offer { height: calc(var(--n) * 46svh + 100lvh); }
+  .offer-stage { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-block: 6rem var(--foot); } .offer-side { display: contents; }
+  .offer-side .t-big { order: 0; font-size: clamp(1.45rem, 6.4vw, 2.4rem); } .offer-side .t-big br { display: none; }
+  .offer-shape { order: 1; flex: 1; height: auto; min-height: 0; margin: 1rem 0 1.4rem; } .offer-steps { order: 2; }
+  .offer-side ul { order: 3; display: grid; margin-top: 0.4rem; } .offer-side li { grid-area: 1 / 1; border: 0; opacity: 0; transform: translateY(1rem); pointer-events: none; transition: opacity 0.18s, transform 0.18s; }
+  .offer-side li[data-on] { opacity: 1; transform: none; transition: opacity 0.4s 0.1s, transform 0.6s 0.1s var(--glide); }
+  .offer-side h3 button { padding-block: 0.2rem 0.5rem; font-size: clamp(1.9rem, 8.6vw, 3.4rem); line-height: 1.08; letter-spacing: -0.05em; color: var(--fg); transition: none; } html[lang="ar"] .offer-side h3 button { line-height: 1.4; }
+  .offer-more { display: block; opacity: 1; transition: none; } .offer-more p, .offer-more p:last-child { font-size: 1.02rem; line-height: 1.5; padding: 0; } .offer-more p:last-child { margin-top: 0.6rem; font-size: 0.94rem; }
+
+  /* Projects: the phone stands beside the headline, clear of the words. */
+  .show { height: calc(var(--n) * 100svh + 100lvh - 15svh); }
+  .show-item { --w: min(100vw - 2 * var(--gutter), 54svh, 40rem); --drop: clamp(0px, (100svh - 40rem) * 0.42, 5rem); --name: clamp(2.4rem, 11.5vw, 5rem); --tall: calc(var(--w) * 0.24); }
+  .show-index { display: flex; gap: 0.35rem; inset: 4.7rem 0 auto; padding-inline: var(--gutter); }
+  .show-text { inset: calc(6.4rem + var(--drop)) var(--gutter) auto; } .show-name { font-size: var(--name); }
+  .show-set { inset-inline: var(--gutter) auto; top: calc(6.4rem + var(--drop) + var(--name) + 1rem); }
+  .show-screen { box-shadow: 0 1.2rem 2.4rem -0.8rem rgb(0 0 0 / 0.45); } .show-phone { width: 30%; bottom: calc(var(--tall) * -1); inset-inline: auto 3%; box-shadow: 0 1rem 2rem -0.5rem rgb(0 0 0 / 0.5); }
+  .show-say { margin-top: calc(var(--w) * 0.625 + 2rem); max-width: 40rem; } .show-line { min-height: calc(var(--tall) - 0.2rem); max-width: calc(var(--w) * 0.62); font-size: clamp(1.15rem, 5.1vw, 1.7rem); }
+  .show-more { margin-top: 0.8rem; } .show-links { margin-top: 0.8rem; }
+}
+@media (max-width: 1023px) and (max-height: 740px) { .show-more { font-size: 0.95rem; line-height: 1.45; } .offer-more p:last-child { font-size: 0.88rem; } }
+@media (max-width: 1023px) and (max-height: 620px) { .show-item { --w: min(100vw - 2 * var(--gutter), 47svh) !important; } .show-links { margin-top: 0.5rem !important; } .show-more { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } }

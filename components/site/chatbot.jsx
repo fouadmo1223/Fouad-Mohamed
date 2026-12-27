@@ -290,9 +290,9 @@ export function Chatbot() {
         {...handlers}
         aria-expanded={open}
         title={t.chat.drag}
-        className="chat-launch flex h-12 touch-none select-none items-center gap-1.5 bg-bone pe-5 ps-2.5 text-[0.95rem] font-[540] text-ink shadow-[0_0_0_1px_rgb(8_9_12/0.35)] transition-colors hover:bg-white active:cursor-grabbing"
+        className="chat-launch flex h-12 touch-none select-none items-center gap-1.5 bg-bone pe-5 ps-2.5 max-lg:h-11 max-lg:px-4 text-[0.95rem] font-[540] text-ink shadow-[0_0_0_1px_rgb(8_9_12/0.35)] transition-colors hover:bg-white active:cursor-grabbing"
       >
-        <GripVertical aria-hidden="true" className="size-4 opacity-45" />
+        <GripVertical aria-hidden="true" className="size-4 opacity-45 max-lg:hidden" />
         <span key={open} className="overflow-hidden"><span className="chat-rise inline-block">{open ? t.a11y.close : t.chat.open}</span></span>
       </button>
     </div>

@@ -57,7 +57,7 @@ export function Experience({ c, items, locale, now }) {
     const measure = () => {
       const W = cv.clientWidth
       const H = cv.clientHeight
-      const dpr = Math.min(2, devicePixelRatio || 1)
+      const dpr = Math.min(W < 1024 ? 1.5 : 2, devicePixelRatio || 1)
       cv.width = W * dpr
       cv.height = H * dpr
       x.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -66,7 +66,7 @@ export function Experience({ c, items, locale, now }) {
       g = { W, H, R, band: wide ? 50 : 36, per: (wide ? clamp(W / 15, 84, 130) : 66) / R, top: 40, wide }
       const d = readout.current
       g.date = d.offsetTop - cv.offsetTop - 14
-      g.dateHalf = Math.min(W / 2, d.offsetHeight * 4.6)
+      g.dateHalf = Math.min(W / 2, parseFloat(getComputedStyle(d).fontSize) * 4.6)
       s.dirty = true
     }
     const spot = (r, a) => [g.W / 2 + Math.sin(a) * r, g.top + g.R - Math.cos(a) * r]
@@ -128,7 +128,7 @@ export function Experience({ c, items, locale, now }) {
         if (!whole || !lived) continue
         const year = m % 12 === 0
         const [lx, ly] = spot(r0 - (wide ? 78 : 58), a)
-        if (ly > g.date && Math.abs(lx - W / 2) < g.dateHalf) continue
+        if (ly > g.date - (wide ? 0 : 16) && Math.abs(lx - W / 2) < g.dateHalf) continue
         x.save(); x.translate(lx, ly); x.rotate(a)
         x.textAlign = 'center'; x.textBaseline = 'middle'
         x.font = `${year ? 640 : 460} ${year ? (wide ? 19 : 15) : wide ? 15 : 12}px ${face}`

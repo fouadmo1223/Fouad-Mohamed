@@ -13,4 +13,7 @@ if (typeof window !== 'undefined') {
 export const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+// Phones and small tablets get lighter versions of the heavy effects.
+export const isSmall = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches
+
 export { gsap, ScrollTrigger, useGSAP }
