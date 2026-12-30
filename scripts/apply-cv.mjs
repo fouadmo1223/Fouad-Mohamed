@@ -17,8 +17,8 @@ const profile = {
   title: L('Full Stack Developer', 'مطوّر ويب متكامل'),
   stack: 'React · Next.js · Node.js · Nest.js · MongoDB',
   introduction: L(
-    'Full stack developer with 2+ years of experience delivering web and mobile products with React, React Native, Next.js, TypeScript, Node.js, Express, Nest.js and MongoDB.',
-    'مطوّر ويب متكامل بخبرة تزيد على عامين في بناء منتجات ويب وموبايل باستخدام React وReact Native وNext.js وTypeScript وNode.js وExpress وNest.js وMongoDB.',
+    'Full stack developer with 3+ years of experience delivering web and mobile products with React, React Native, Next.js, TypeScript, Node.js, Express, Nest.js and MongoDB.',
+    'مطوّر ويب متكامل بخبرة تزيد على ثلاثة أعوام في بناء منتجات ويب وموبايل باستخدام React وReact Native وNext.js وTypeScript وNode.js وExpress وNest.js وMongoDB.',
   ),
   biography: L(
     'I build e-commerce, dashboard and real-time applications end to end, from responsive interfaces and REST APIs to authentication, role-based access and deployment. I also build n8n automations and Shopify, Zid and Webflow sites.',
@@ -37,7 +37,7 @@ const front = L('Frontend Developer', 'مطوّر واجهات أمامية')
 // Matched on the start of the English company name; company names are left as they are.
 const roles = [
   ['Ejjadh', {
-    position: front, location: place, startDate: month('2026-02'), endDate: null, current: true,
+    position: L('Full Stack Engineer', 'مهندس ويب متكامل'), location: place, startDate: month('2026-02'), endDate: null, current: true,
     description: L('Production web applications for Saudi clients: delivery and e-commerce products with live tracking and role-based access.', 'تطبيقات ويب إنتاجية لعملاء في السعودية: منتجات توصيل وتجارة إلكترونية مع تتبّع مباشر وصلاحيات حسب الدور.'),
     achievements: L([
       'Develop scalable production apps with Next.js, React, Redux, Tailwind CSS and GSAP.',
@@ -74,8 +74,8 @@ const roles = [
     ]),
     technologies: ['React', 'Next.js', 'NextAuth', 'Material UI', 'Zoom Meeting SDK'],
   }],
-  ['Createvio', {
-    position: L('Full Stack Web Developer (part-time)', 'مطوّر ويب متكامل (دوام جزئي)'), location: place, startDate: month('2023-05'), endDate: month('2024-07'), current: false,
+  ['Creativeo', {
+    position: L('Full Stack Engineer (part-time)', 'مهندس ويب متكامل (دوام جزئي)'), location: place, startDate: month('2023-05'), endDate: month('2024-07'), current: false,
     description: L('Full-stack web solutions for clients.', 'حلول ويب متكاملة للعملاء.'),
     achievements: L([
       'Developed full-stack sites with JavaScript, SQL, PHP, Laravel and Bootstrap.',
