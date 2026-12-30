@@ -51,7 +51,7 @@ const roles = [
     technologies: ['Next.js', 'React', 'Redux', 'Tailwind CSS', 'GSAP', 'REST APIs'],
   }],
   ['Neoxero', {
-    position: front, location: place, startDate: month('2025-06'), endDate: month('2026-02'), current: false,
+    position: front, location: place, startDate: month('2025-06'), endDate: month('2026-03'), current: false,
     description: L('Conversion-focused e-commerce interfaces and custom Zid storefronts.', 'واجهات تجارة إلكترونية تركّز على التحويل ومتاجر زد مخصصة.'),
     achievements: L([
       'Built responsive React e-commerce interfaces with Tailwind CSS, Framer Motion and Zid.',
@@ -63,7 +63,7 @@ const roles = [
     technologies: ['React', 'Tailwind CSS', 'Framer Motion', 'Zid'],
   }],
   ['Da3em', {
-    position: front, location: place, startDate: month('2025-04'), endDate: month('2025-06'), current: false,
+    position: front, location: place, startDate: month('2024-07'), endDate: month('2025-03'), current: false,
     description: L('Smart Student, an e-learning platform for students and teachers.', 'منصة الطالب الذكي للتعليم الإلكتروني للطلاب والمدرّسين.'),
     achievements: L([
       'Developed a timed quiz engine with score tracking, instant feedback and teacher dashboards.',
@@ -75,7 +75,7 @@ const roles = [
     technologies: ['React', 'Next.js', 'NextAuth', 'Material UI', 'Zoom Meeting SDK'],
   }],
   ['Createvio', {
-    position: L('Full Stack Web Developer (part-time)', 'مطوّر ويب متكامل (دوام جزئي)'), location: place, startDate: month('2023-10'), endDate: month('2024-07'), current: false,
+    position: L('Full Stack Web Developer (part-time)', 'مطوّر ويب متكامل (دوام جزئي)'), location: place, startDate: month('2023-05'), endDate: month('2024-07'), current: false,
     description: L('Full-stack web solutions for clients.', 'حلول ويب متكاملة للعملاء.'),
     achievements: L([
       'Developed full-stack sites with JavaScript, SQL, PHP, Laravel and Bootstrap.',

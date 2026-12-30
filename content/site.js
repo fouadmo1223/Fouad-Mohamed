@@ -69,8 +69,8 @@ export const content = {
     hint: L('Pick anything up. Press it to hear about it.', 'التقط أي شيء، واضغط عليه لتعرف قصته.'),
     text: [
       L(
-        'I studied computer engineering at Mansoura University and took the frontend track at ITI. Since October 2023 I have shipped full-stack sites, an e-learning platform, Zid storefronts and production apps for Saudi clients.',
-        'درست هندسة الحاسبات في جامعة المنصورة ومسار الواجهات في معهد ITI. منذ أكتوبر 2023 أطلقت مواقع متكاملة ومنصة تعليمية ومتاجر على زد وتطبيقات إنتاجية لعملاء في السعودية.',
+        'I studied computer engineering at Mansoura University and took the frontend track at ITI. Since May 2023 I have shipped full-stack sites, an e-learning platform, Zid storefronts and production apps for Saudi clients.',
+        'درست هندسة الحاسبات في جامعة المنصورة ومسار الواجهات في معهد ITI. منذ مايو 2023 أطلقت مواقع متكاملة ومنصة تعليمية ومتاجر على زد وتطبيقات إنتاجية لعملاء في السعودية.',
       ),
       L(
         'I am happiest on projects where I can follow a feature all the way down: design the table, write the endpoint, build the screen, then watch someone use it.',
